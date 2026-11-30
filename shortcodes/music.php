@@ -309,6 +309,12 @@ html body .pe-music ul.pe-steps{list-style:none;margin:0 auto;padding:18px 16px;
 .pe-frame{aspect-ratio:16/9;background:#000}
 .pe-frame iframe{width:100%;height:100%;border:0}
 .pe-close{position:absolute;top:-44px;right:0;background:none;border:0;color:#fff;font-size:38px;line-height:1;cursor:pointer}
+html body .pe-music .pe-cover-play,html body .pe-music .pe-cover-play:hover,html body .pe-music .pe-cover-play:focus,html body .pe-music .pe-cover-play:active{position:absolute;top:auto;right:12px;bottom:12px;padding:0;margin:0;background:rgba(0,0,0,.6);border:2px solid #fff;color:#fff;z-index:2}
+html body .pe-music .pe-play,html body .pe-music .pe-play:hover,html body .pe-music .pe-play:focus,html body .pe-music .pe-play:active{position:relative;top:auto;padding:0;margin:0;background:none;border:0;color:#fff}
+html body .pe-music button.pe-video,html body .pe-music button.pe-video:hover,html body .pe-music button.pe-video:focus,html body .pe-music button.pe-video:active{position:static;background:#000;color:#fff;border:1.5px solid var(--gold)}
+html body .pe-music .pe-all,html body .pe-music .pe-all:hover,html body .pe-music .pe-all:focus,html body .pe-music .pe-all:active{position:static;background:#000;color:var(--gold);border:2px solid var(--gold)}
+html body .pe-music .pe-close,html body .pe-music .pe-close:hover,html body .pe-music .pe-close:focus,html body .pe-music .pe-close:active{position:absolute;top:-44px;right:0;padding:0;background:none;border:0;color:#fff}
+html body .pe-music button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (max-width:768px){html body .pe-music ul.pe-steps{grid-template-columns:repeat(2,1fr);gap:14px 0}.pe-steps li,.pe-steps li+li{justify-content:flex-start;background:none}.pe-steps img{height:36px}.pe-impact{background-image:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),var(--pe-impact);padding:34px 20px}.pe-impact div{max-width:none;margin:0 auto}.pe-artist-cta{padding:44px 20px;background-image:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),var(--pe-artist)}.pe-steps b{font-size:16px}.pe-impact div{margin:0 auto}.pe-impact p,.pe-artist-cta p{font-size:16px}}
 CSS;
 }
