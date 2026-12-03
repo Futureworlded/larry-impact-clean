@@ -175,6 +175,7 @@ $song = function( $title, $status, $url, $released = '', $sku = 'PE-1' ) {
 $nodes = array( $song( 'Old', 'ACTIVE', 'u', '2026-01-01' ), $song( 'Draft', 'DRAFT', null, '2026-12-01' ), $song( 'New', 'ACTIVE', 'u', '2026-11-01' ), $song( 'Gone', 'ARCHIVED', null ) );
 check( 'live site shows only published songs, newest first', array( 'New', 'Old' ) === array_column( li_music_parse_releases( $nodes, true ), 'title' ) );
 check( 'staging also previews drafts, never archived songs', array( 'Draft', 'New', 'Old' ) === array_column( li_music_parse_releases( $nodes, false ), 'title' ) );
+check( 'a new song without a release date is listed first', array( 'Undated', 'New', 'Old' ) === array_column( li_music_parse_releases( array( $song( 'Old', 'ACTIVE', 'u', '2026-01-01' ), $song( 'Undated', 'ACTIVE', 'u' ), $song( 'New', 'ACTIVE', 'u', '2026-11-01' ) ), true ), 'title' ) );
 check( 'a song without a SKU gets no Buy button, since its sales could not be credited', array() === li_music_parse_releases( array( $song( 'NoSku', 'ACTIVE', 'u', '', '' ) ), true ) );
 
 echo $GLOBALS['li_test_failures'] ? "\n{$GLOBALS['li_test_failures']} failed\n" : "\nAll passed\n";

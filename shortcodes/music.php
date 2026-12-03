@@ -90,7 +90,11 @@ function li_music_parse_releases( $nodes, $live ) {
             'draft'    => ! $published,
         );
     }
+    // Undated releases keep Shopify's newest-created order ahead of dated ones.
     usort( $out, function( $a, $b ) {
+        if ( '' === $a['released'] || '' === $b['released'] ) {
+            return ( '' === $b['released'] ) <=> ( '' === $a['released'] );
+        }
         return strcmp( $b['released'], $a['released'] );
     } );
     return $out;
