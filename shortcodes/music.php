@@ -131,7 +131,7 @@ add_filter( 'body_class', function( $classes ) {
 
 add_action( 'wp_enqueue_scripts', function() {
     if ( li_music_page_has_shortcode() ) {
-        wp_enqueue_style( 'li-music-fonts', 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Oswald:wght@500;600&display=swap', array(), null );
+        li_music_fonts();
     }
 } );
 
@@ -175,41 +175,7 @@ function li_music_shortcode( $attr ) {
             <?php if ( ! $releases ) : ?>
                 <p class="pe-empty">New releases are coming soon.</p>
             <?php else : ?>
-                <div class="pe-grid">
-                    <?php foreach ( $releases as $i => $r ) :
-                        $embed = li_music_video_embed( $r['video'] );
-                        $buy   = $store . '/products/' . rawurlencode( $r['handle'] );
-                        $label = ( $r['album'] ? 'Buy Album' : 'Buy Download' ) . ' &ndash; ' . esc_html( li_currency_symbol() . number_format( $r['price'], 2 ) );
-                        ?>
-                        <article class="pe-card<?php echo $i >= $limit ? ' pe-more' : ''; ?>">
-                            <div class="pe-cover">
-                                <?php if ( $r['image'] ) : ?>
-                                    <img src="<?php echo esc_url( add_query_arg( 'width', 600, $r['image'] ) ); ?>" width="600" height="600" loading="lazy" alt="<?php echo esc_attr( $r['alt'] ? $r['alt'] : $r['title'] . ' cover art' ); ?>">
-                                <?php endif; ?>
-                                <?php if ( $r['draft'] ) : ?><span class="pe-draft">Draft &ndash; staging only</span><?php endif; ?>
-                                <?php if ( $r['preview'] ) : ?>
-                                    <button type="button" class="pe-cover-play" aria-label="Play preview of <?php echo esc_attr( $r['title'] ); ?>"></button>
-                                <?php endif; ?>
-                            </div>
-                            <h3><?php echo esc_html( $r['title'] ); ?></h3>
-                            <?php if ( $r['artist'] ) : ?><p class="pe-artist"><?php echo esc_html( $r['artist'] ); ?></p><?php endif; ?>
-                            <?php if ( $r['preview'] ) : ?>
-                                <div class="pe-player">
-                                    <audio preload="none" src="<?php echo esc_url( $r['preview'] ); ?>"></audio>
-                                    <button type="button" class="pe-play" aria-label="Play preview"></button>
-                                    <div class="pe-bar"><span></span></div>
-                                    <time>0:00</time>
-                                </div>
-                            <?php endif; ?>
-                            <a class="pe-btn pe-buy" href="<?php echo esc_url( $buy ); ?>" data-variant="<?php echo esc_attr( $r['variant'] ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 10.4a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.2M9 20a1 1 0 1 0 0-.1M17 20a1 1 0 1 0 0-.1"/></svg><?php echo $label; // phpcs:ignore -- escaped above ?></a>
-                            <?php if ( $embed ) : ?>
-                                <button type="button" class="pe-btn pe-video" data-embed="<?php echo esc_url( $embed ); ?>" data-title="<?php echo esc_attr( $r['title'] ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Watch Music Video</button>
-                            <?php elseif ( $r['video'] ) : ?>
-                                <a class="pe-btn pe-video" href="<?php echo esc_url( $r['video'] ); ?>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Watch Music Video</a>
-                            <?php endif; ?>
-                        </article>
-                    <?php endforeach; ?>
-                </div>
+                <?php echo li_music_cards( $releases, $limit, $store ); // phpcs:ignore -- escaped in li_music_cards ?>
                 <?php if ( count( $releases ) > $limit ) : ?>
                     <p class="pe-center"><button type="button" class="pe-btn pe-all">View All Music <span aria-hidden="true">&rarr;</span></button></p>
                 <?php endif; ?>
@@ -230,6 +196,91 @@ function li_music_shortcode( $attr ) {
             <a class="pe-btn pe-buy pe-big" href="<?php echo esc_url( $attr['artist_url'] ); ?>">Apply to join PAWS &amp; EFFECT Records <span aria-hidden="true">&rarr;</span></a>
         </section>
 
+        <div class="pe-modal" hidden><div class="pe-modal-box"><button type="button" class="pe-close" aria-label="Close video">&times;</button><div class="pe-frame"></div></div></div>
+    </div>
+    <style><?php echo li_music_css(); // phpcs:ignore -- static CSS ?></style>
+    <script><?php echo li_music_js(); // phpcs:ignore -- static JS ?></script>
+    <?php
+    return ob_get_clean();
+}
+
+/** Release cards; cards past $limit stay hidden until "View All Music". */
+function li_music_cards( $releases, $limit, $store ) {
+    ob_start();
+    ?>
+    <div class="pe-grid">
+    <?php foreach ( $releases as $i => $r ) :
+        $embed = li_music_video_embed( $r['video'] );
+        $buy   = $store . '/products/' . rawurlencode( $r['handle'] );
+        $label = ( $r['album'] ? 'Buy Album' : 'Buy Download' ) . ' &ndash; ' . esc_html( li_currency_symbol() . number_format( $r['price'], 2 ) );
+        ?>
+        <article class="pe-card<?php echo $i >= $limit ? ' pe-more' : ''; ?>">
+            <div class="pe-cover">
+                <?php if ( $r['image'] ) : ?>
+                    <img src="<?php echo esc_url( add_query_arg( 'width', 600, $r['image'] ) ); ?>" width="600" height="600" loading="lazy" alt="<?php echo esc_attr( $r['alt'] ? $r['alt'] : $r['title'] . ' cover art' ); ?>">
+                <?php endif; ?>
+                <?php if ( $r['draft'] ) : ?><span class="pe-draft">Draft &ndash; staging only</span><?php endif; ?>
+                <?php if ( $r['preview'] ) : ?>
+                    <button type="button" class="pe-cover-play" aria-label="Play preview of <?php echo esc_attr( $r['title'] ); ?>"></button>
+                <?php endif; ?>
+            </div>
+            <h3><?php echo esc_html( $r['title'] ); ?></h3>
+            <?php if ( $r['artist'] ) : ?><p class="pe-artist"><?php echo esc_html( $r['artist'] ); ?></p><?php endif; ?>
+            <?php if ( $r['preview'] ) : ?>
+                <div class="pe-player">
+                    <audio preload="none" src="<?php echo esc_url( $r['preview'] ); ?>"></audio>
+                    <button type="button" class="pe-play" aria-label="Play preview"></button>
+                    <div class="pe-bar"><span></span></div>
+                    <time>0:00</time>
+                </div>
+            <?php endif; ?>
+            <a class="pe-btn pe-buy" href="<?php echo esc_url( $buy ); ?>" data-variant="<?php echo esc_attr( $r['variant'] ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 10.4a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.2M9 20a1 1 0 1 0 0-.1M17 20a1 1 0 1 0 0-.1"/></svg><?php echo $label; // phpcs:ignore -- escaped above ?></a>
+            <?php if ( $embed ) : ?>
+                <button type="button" class="pe-btn pe-video" data-embed="<?php echo esc_url( $embed ); ?>" data-title="<?php echo esc_attr( $r['title'] ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Watch Music Video</button>
+            <?php elseif ( $r['video'] ) : ?>
+                <a class="pe-btn pe-video" href="<?php echo esc_url( $r['video'] ); ?>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Watch Music Video</a>
+            <?php endif; ?>
+        </article>
+    <?php endforeach; ?>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+
+function li_music_fonts() {
+    wp_enqueue_style( 'li-music-fonts', 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Oswald:wght@500;600&display=swap', array(), null );
+}
+
+/** Homepage music section: [li_music_section limit="3"], newest releases with a link to the Music page. */
+add_shortcode( 'li_music_section', 'li_music_section_shortcode' );
+function li_music_section_shortcode( $attr ) {
+    $attr     = shortcode_atts( array(
+        'limit' => 3,
+        'title' => 'Music',
+        'url'   => home_url( '/music/' ),
+    ), (array) $attr );
+    li_music_fonts();
+    $releases = array_slice( li_music_releases(), 0, max( 1, intval( $attr['limit'] ) ) );
+    $store    = 'https://' . li_storefront_store();
+    $art_vars = array();
+    foreach ( array( 'flare-left', 'flare-right' ) as $name ) {
+        $art_vars[] = '--pe-' . $name . ':url(' . esc_url( plugins_url( 'assets/paws-effect-' . $name . '.webp', dirname( __FILE__ ) ) ) . ')';
+    }
+    $rescue   = function_exists( 'li_default_rescue' ) ? li_default_rescue() : null;
+
+    ob_start();
+    ?>
+    <div class="pe-music pe-home" style="<?php echo esc_attr( implode( ';', $art_vars ) ); ?>" data-store="<?php echo esc_url( $store ); ?>" data-rescue="<?php echo esc_attr( $rescue['slug'] ?? '' ); ?>">
+        <section class="pe-releases">
+            <h2 class="pe-title"><?php echo esc_html( $attr['title'] ); ?></h2>
+            <p class="pe-sub">PAWS &amp; EFFECT Records. Every song you buy supports the rescue you choose.</p>
+            <?php if ( ! $releases ) : ?>
+                <p class="pe-empty">New releases are coming soon.</p>
+            <?php else : ?>
+                <?php echo li_music_cards( $releases, count( $releases ), $store ); // phpcs:ignore -- escaped in li_music_cards ?>
+            <?php endif; ?>
+            <p class="pe-center"><a class="pe-btn pe-all" href="<?php echo esc_url( $attr['url'] ); ?>">View All Music <span aria-hidden="true">&rarr;</span></a></p>
+        </section>
         <div class="pe-modal" hidden><div class="pe-modal-box"><button type="button" class="pe-close" aria-label="Close video">&times;</button><div class="pe-frame"></div></div></div>
     </div>
     <style><?php echo li_music_css(); // phpcs:ignore -- static CSS ?></style>
@@ -315,6 +366,12 @@ html body .pe-music button.pe-video,html body .pe-music button.pe-video:hover,ht
 html body .pe-music .pe-all,html body .pe-music .pe-all:hover,html body .pe-music .pe-all:focus,html body .pe-music .pe-all:active{position:static;background:#000;color:var(--gold);border:2px solid var(--gold)}
 html body .pe-music .pe-close,html body .pe-music .pe-close:hover,html body .pe-music .pe-close:focus,html body .pe-music .pe-close:active{position:absolute;top:-44px;right:0;padding:0;background:none;border:0;color:#fff}
 html body .pe-music button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pe-music.pe-home{width:auto;margin-left:0}
+.pe-home .pe-releases{padding:50px 20px}
+.pe-home .pe-title{margin-bottom:8px}
+.pe-home .pe-grid{grid-template-columns:repeat(auto-fit,minmax(260px,340px));justify-content:center}
+.pe-sub{text-align:center;color:#ccc;font-size:15px;margin:0 0 30px}
+.pe-home a.pe-all{text-decoration:none}
 @media (max-width:768px){html body .pe-music ul.pe-steps{grid-template-columns:repeat(2,1fr);gap:14px 0}.pe-steps li,.pe-steps li+li{justify-content:flex-start;background:none}.pe-steps img{height:36px}.pe-impact{background-image:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),var(--pe-impact);padding:34px 20px}.pe-impact div{max-width:none;margin:0 auto}.pe-artist-cta{padding:44px 20px;background-image:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),var(--pe-artist)}.pe-steps b{font-size:16px}.pe-impact div{margin:0 auto}.pe-impact p,.pe-artist-cta p{font-size:16px}}
 CSS;
 }
@@ -363,7 +420,7 @@ function li_music_js() {
   });
   if(modal){modal.addEventListener('click',function(e){if(e.target===modal||e.target.classList.contains('pe-close'))close();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)close();});}
-  var all=root.querySelector('.pe-all');if(all)all.addEventListener('click',function(){root.classList.add('pe-show-all');});
+  var all=root.querySelector('button.pe-all');if(all)all.addEventListener('click',function(){root.classList.add('pe-show-all');});
 })();
 JS;
 }
